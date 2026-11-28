@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens — ganti warna & font di sini (lihat README)
+------------------------------------------------------------------- */
+@theme {
+  --color-cream: #f4eee4;
+  --color-cream-deep: #ebe2d3;
+  --color-charcoal: #1c1b19;
+  --color-brown: #6b4f3a;
+  --color-terracotta: #c4583a;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --shadow-soft: 0 30px 60px -30px rgb(28 27 25 / 0.25);
+}
+
+/* ------------------------------------------------------------------
+   Base
+------------------------------------------------------------------- */
+html {
+  background: var(--color-cream);
+  color: var(--color-charcoal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-terracotta);
+  color: var(--color-cream);
+}
+
+.font-display {
+  font-variation-settings: "SOFT" 50, "WONK" 0;
+  letter-spacing: -0.035em;
+}
+
+/* Kursor bawaan disembunyikan hanya jika custom cursor aktif (pointer halus) */
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Paper grain — noise SVG statis (tanpa animasi = hemat GPU)
+------------------------------------------------------------------- */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.11  0 0 0 0 0.1  0 0 0 0 0.09  0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ------------------------------------------------------------------
+   Preloader — murni CSS agar jalan sebelum hydration (bagus untuk LCP)
+   Total ≈ 1.45s
+------------------------------------------------------------------- */
+.preloader {
+  animation: curtain-up 0.6s var(--ease-out-expo) 0.85s forwards;
+}
+.preloader__letter {
+  display: inline-block;
+  transform: translateY(105%);
+  animation: letter-up 0.55s var(--ease-out-expo) forwards;
+  animation-delay: calc(0.08s + var(--i) * 0.07s);
+}
+.preloader__bar {
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: bar-grow 0.8s var(--ease-out-quart) 0.05s forwards;
+}
+@keyframes letter-up {
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes bar-grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes curtain-up {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Hero — reveal baris bermask + Ken Burns (CSS, menunggu preloader)
+------------------------------------------------------------------- */
+.reveal-line {
+  display: block;
+  transform: translateY(110%);
+  animation: letter-up 1.1s var(--ease-out-expo) forwards;
+  animation-delay: calc(1.15s + var(--i) * 0.12s);
+}
+.fade-in-late {
+  opacity: 0;
+  animation: fade-in 1s var(--ease-out-quart) forwards;
+  animation-delay: calc(1.5s + var(--i, 0) * 0.1s);
+}
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+.kenburns {
+  animation: kenburns 9s linear forwards;
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+.scroll-indicator::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform-origin: top;
+  animation: scroll-line 2.2s var(--ease-out-quart) infinite;
+}
+@keyframes scroll-line {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+/* ------------------------------------------------------------------
+   CTA blob
+------------------------------------------------------------------- */
+.blob {
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgb(196 88 58 / 0.55),
+    rgb(196 88 58 / 0.18) 45%,
+    transparent 70%
+  );
+  filter: blur(40px);
+  animation: blob-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.blob--2 {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(107 79 58 / 0.35),
+    transparent 65%
+  );
+  animation-duration: 28s;
+  animation-direction: alternate-reverse;
+}
+@keyframes blob-drift {
+  0% {
+    transform: translate3d(-10%, -5%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12%, 8%, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(-4%, 14%, 0) scale(0.95);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Footer — teks outline yang terisi saat hover (wipe kiri→kanan)
+------------------------------------------------------------------- */
+.outline-fill {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-cream);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-terracotta) 50%,
+    transparent 50%
+  );
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-position 1.1s var(--ease-out-expo),
+    -webkit-text-stroke-color 0.6s;
+}
+.outline-fill:hover {
+  background-position: 0 0;
+  -webkit-text-stroke-color: var(--color-terracotta);
+}
+
+/* ------------------------------------------------------------------
+   Reduced motion — semua dimatikan atau langsung ke kondisi akhir
+------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .preloader {
+    display: none;
+  }
+  .reveal-line,
+  .preloader__letter {
+    transform: none;
+    animation: none;
+  }
+  .fade-in-late {
+    opacity: 1;
+    animation: none;
+  }
+  .kenburns,
+  .blob,
+  .scroll-indicator::after {
+    animation: none;
+  }
+  .outline-fill {
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
